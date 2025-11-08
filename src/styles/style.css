@@ -290,37 +290,41 @@ body {
   content: "" "";
 }
 
-.text-reponse {
+.text-response {
   margin-top: 1rem;
-  margin-bottom: 50px;
+  padding: 0 20px;
+  padding-top: 100px;
+  margin-bottom: 20px;
   text-align: center;
-  max-height: 30px;
   font-size: 16px;
   color: #444444;
   font-family: "Montserrat", sans-serif;
-  display: inline-block;
+  display: block;
 }
 
 .section-header {
   background-color: #fff;
   border-radius: 12px;
-  height: 18rem;
+  min-height: 18rem;
   width: 100%;
   margin-top: 10px;
+  padding-top: 20px;
+  padding-bottom: 20px;
 }
 
 .avatar-box {
   position: relative;
   width: 100%;
+  max-width: 40rem;
   height: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
 }
 
 .big-picture {
   position: absolute;
-  top: -50px;
+  top: -75px;
   border: 6px solid white;
   height: 10rem;
   width: 10rem;
@@ -328,4 +332,5 @@ body {
   background-image: url("https://via.placeholder.com/550x320/171717/cccccc?text=550x320");
   background-size: cover;
   background-position: top;
+  z-index: 2;
 }

@@ -1,3 +1,130 @@
+
+//2. guardar dados dos personagens
+//3. carregar personagens na tela
+//4. resetar tela
+  
+
+const routes = {
+  champions: "http://localhost:8080/champions",
+  
+  ask: "http://localhost:8080/champions/{id}/ask"
+  };
+
+//1. chamada para API Back End: mapear as rotas -> service OK
+const apiService ={
+  async getChampions(){
+    const route = routes.champions;
+    const response = await fetch(route);
+    return await response.json();
+  },
+  async postAskChampion(id, message){
+    const route = routes.ask.replace("{id}", id);
+    const options = {
+      method: "POST",
+      headers:{
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        question: message
+      }),
+    };
+    const response = await fetch(route, options);
+    return await response.json();
+  },
+};
+
+//2. guardar dados dos personagens
+const state = {
+  values:{
+    champions: [],
+  },
+  views:{
+    response: document.querySelector(".text-response"),
+    question: document.getElementById("text-request"),
+    avatar: document.getElementById("avatar"),
+    carousel: document.getElementById("carousel-cards-content"),
+  }
+};
+
+async function main(){
+  await loadChampions();
+  await renderChampions();
+  await loadCarrousel();
+  
+}
+
+async function loadChampions(){
+//1. chamada para API Back End
+  const data = await apiService.getChampions();
+//2. guardar dados dos personagens
+  state.values.champions = data;  
+}
+
+async function renderChampions(){
+//3. carregar personagens na tela
+  const championsData = state.values.champions;
+  const elements = championsData.map((character) => 
+    `<div class="timeline-carousel__item" 
+    onclick="onChangeChampionSelected(${character.id}, '${character.imageUrl}')">
+        <div class="timeline-carousel__image">
+          <div class="media-wrapper media-wrapper--overlay"
+            style="background: url('${character.imageUrl}') center center; background-size:cover;">
+          </div>
+        </div>
+        <div class="timeline-carousel__item-inner">
+          <span class="name">${character.name}</span>
+          <span class="role">${character.role}</span>
+          <p>${character.lore}</p>
+        </div>
+      </div>`
+  );
+
+  state.views.carousel.innerHTML = elements.join(" ");
+//4. resetar tela
+}
+
+async function onChangeChampionSelected(id, imageUrl){
+//1. Trocar a imagem de fundo na bolinha
+  state.views.avatar.style.backgroundImage = `url('${imageUrl}')`;
+//2. Guardar o id selecionado
+  state.views.avatar.dataset.id = id;
+//3. Reset do formulário
+  await resetForm();
+}
+
+//3. Reset do formulário
+async function resetForm(){
+  state.views.question.value = "";
+  state.views.response.textContent = await getRandomQuote();
+}
+
+async function getRandomQuote(){
+  const quotes = [
+    "Manda ver meu nobre!",
+    "Pode vir quente que eu tô fervendo!",
+    "Aguardo sua pergunta.",
+    "Espero anciosamente pela sua pergunta.",
+    "Estou começando a ficar com tédio...",
+    "Tenho vidas a salvar, vá depressa com isso",
+    "Não vai ficar aí o dia todo vai?",
+    "Talvez seja melhor ir jogar Dota...",
+    "Ainda tô tentando entender como essa geringonça funciona.",
+    "Vamo que vamo meu chapa.",
+  ]
+
+  const randomIndex = Math.floor(Math.random() * quotes.length);
+  return quotes[randomIndex];
+}
+
+async function fetchAskChampion(){
+  document.body.style.cursor = "wait";
+  const id = state.views.avatar.dataset.id;
+  const message = state.views.question.value;
+  const response = await apiService.postAskChampion (id, message);
+  state.views.response.textContent = response.answer;
+  document.body.style.cursor = "default";
+}
+
 async function loadCarrousel() {
   const caroujs = (el) => {
     return $("[data-js=" + el + "]");
@@ -28,4 +155,5 @@ async function loadCarrousel() {
   });
 }
 
-loadCarrousel();
+main();
+
